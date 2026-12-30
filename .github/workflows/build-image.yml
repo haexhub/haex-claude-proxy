@@ -28,6 +28,7 @@ on:
       - "Dockerfile"
       - "src/**"
       - "package.json"
+      - "cli/**"
       - ".github/workflows/build-image.yml"
   workflow_dispatch:
 

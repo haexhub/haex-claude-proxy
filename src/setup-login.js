@@ -39,7 +39,7 @@ export const States = Object.freeze({
 // We scan stdout for this and surface the URL. Whitespace-tolerant
 // because the CLI sometimes wraps long lines.
 const URL_LINE_RE =
-  /If the browser didn't open, visit:\s*(https:\/\/claude\.com\/cai\/oauth\/authorize\?[^\s]+)/i;
+  /If the browser didn't open, visit:\s*(https:\/\/claude\.(?:com\/cai|ai)\/oauth\/authorize\?[^\s]+)/i;
 
 // OSC escape sequences (`ESC ] … BEL` or `ESC ] … ESC \\`). Since CLI
 // 2.1.25x the URL line is wrapped in an OSC 8 terminal hyperlink —

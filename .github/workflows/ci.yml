@@ -1,0 +1,34 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [develop, main]
+
+permissions:
+  contents: read
+
+jobs:
+  image-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+
+      - name: Unit tests
+        run: |
+          npm install -g pnpm@11.11.0
+          pnpm install --frozen-lockfile
+          pnpm test
+
+      - name: Build image
+        run: docker build --build-arg TARGETARCH=amd64 -t proxy:ci .
+
+      - name: Web login prints a URL the proxy can parse
+        run: >
+          docker run --rm -v "$PWD/test/smoke:/smoke:ro" proxy:ci
+          node /smoke/cli-login.mjs
