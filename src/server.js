@@ -127,6 +127,9 @@ function spawnClaudePrint(cliArgs, promptText, env) {
 // (which requires an API key). Override with PROXY_AVAILABLE_MODELS as a
 // comma-separated list of `id` or `id:Display Name` entries.
 const DEFAULT_AVAILABLE_MODELS = [
+  { id: "claude-fable-5-2",          display_name: "Claude Fable 5.2",  created_at: "2026-12-01T00:00:00Z" },
+  { id: "claude-opus-5-6",           display_name: "Claude Opus 5.6",   created_at: "2026-12-01T00:00:00Z" },
+  { id: "claude-sonnet-5-6",         display_name: "Claude Sonnet 5.6", created_at: "2026-12-01T00:00:00Z" },
   { id: "claude-fable-5-1",          display_name: "Claude Fable 5.1",  created_at: "2026-09-01T00:00:00Z" },
   { id: "claude-opus-5-5",           display_name: "Claude Opus 5.5",   created_at: "2026-09-01T00:00:00Z" },
   { id: "claude-sonnet-5-5",         display_name: "Claude Sonnet 5.5", created_at: "2026-09-01T00:00:00Z" },
