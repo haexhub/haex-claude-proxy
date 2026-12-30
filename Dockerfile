@@ -61,10 +61,15 @@ RUN case "$TARGETARCH" in \
 # claude-opus-5-5 / claude-sonnet-5-5, and that `auth login --claudeai`
 # reaches the "Paste code" prompt; it now prints the URL as an OSC 8
 # hyperlink, which setup-login.js strips before matching.
+# 2.1.358: bumped for claude-fable-5-2 / claude-opus-5-6 / claude-sonnet-5-6.
 # --allow-build: claude-code's postinstall fetches its platform-native
 # binary; pnpm blocks dependency build scripts by default (global installs
 # don't read the project's pnpm-workspace.yaml, so allow it per-command).
-RUN pnpm add -g --allow-build=@anthropic-ai/claude-code @anthropic-ai/claude-code@2.1.296
+# The version is pinned in cli/package.json, where Dependabot can see it.
+COPY cli/package.json /tmp/cli-package.json
+RUN pnpm add -g --allow-build=@anthropic-ai/claude-code \
+      "@anthropic-ai/claude-code@$(node -p "require('/tmp/cli-package.json').dependencies['@anthropic-ai/claude-code']")" \
+ && claude --version
 
 WORKDIR /app
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./

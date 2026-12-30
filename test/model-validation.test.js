@@ -124,6 +124,15 @@ test("GET /v1/models includes the current Claude 5 family", async (t) => {
   assert.ok(ids.includes("claude-sonnet-4-6"), `expected claude-sonnet-4-6 in ${ids}`);
 });
 
+test("GET /v1/models includes the 5.6 / 5.2 generation", async (t) => {
+  const port = await startServer(t);
+  const res = await fetch(`http://127.0.0.1:${port}/v1/models`);
+  const ids = (await res.json()).data.map((m) => m.id);
+  for (const id of ["claude-fable-5-2", "claude-opus-5-6", "claude-sonnet-5-6"]) {
+    assert.ok(ids.includes(id), `expected ${id} in ${ids}`);
+  }
+});
+
 test("GET /v1/models includes the 5.5 / 5.1 generation", async (t) => {
   const port = await startServer(t);
   const res = await fetch(`http://127.0.0.1:${port}/v1/models`);

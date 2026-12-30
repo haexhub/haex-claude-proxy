@@ -132,6 +132,19 @@ test("controller: extracts the URL from real node-pty output (OSC 8 + colored te
   ctrl.reset();
 });
 
+test("controller: extracts the short claude.ai URL (CLI 2.1.358)", async () => {
+  const fake = makeFakePty();
+  const ctrl = createSetupController({
+    spawnPty: () => fake,
+    credentialsHome: await mkHomeDir(),
+  });
+  const urlPromise = ctrl.start();
+  const url = "https://claude.ai/oauth/authorize?z-AbC_1-2";
+  fake.emit(`If the browser didn't open, visit:\r\n\x1b]8;;${url}\x07\x1b[94m${url}\x1b[39m\x1b]8;;\x07\r\nPaste code here if prompted > `);
+  assert.equal(await urlPromise, url);
+  ctrl.reset();
+});
+
 test("CSI_SEQUENCE_RE: strips color codes", () => {
   assert.equal("a\x1b[94mb\x1b[39mc\x1b[0m".replace(_internal.CSI_SEQUENCE_RE, ""), "abc");
 });

@@ -1,0 +1,8 @@
+{
+  "name": "haex-claude-proxy-cli",
+  "private": true,
+  "description": "Pins the claude CLI baked into the image; Dependabot bumps it here.",
+  "dependencies": {
+    "@anthropic-ai/claude-code": "2.1.358"
+  }
+}
