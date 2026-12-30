@@ -904,6 +904,7 @@ async function handleMessages(req, res) {
     // process (see MAX_ARGV_PROMPT_BYTES), and must not leak the lock/temp files.
     if (imageDir) fsp.rm(imageDir, { recursive: true, force: true }).catch(() => {});
     if (mcpConfigPath) fsp.unlink(mcpConfigPath).catch(() => {});
+    await postSpawnCleanup(ctx).catch((err) => console.error("[proxy] postSpawnCleanup failed:", err.message));
     releaseHomeLock();
     return errorResponse(res, 500, "api_error", `claude spawn failed: ${e.message}`);
   }
@@ -1048,6 +1049,7 @@ async function handleChatCompletions(req, res) {
   try {
     proc = spawnClaudePrint(cliArgs, promptText, envForHome(ctx.home));
   } catch (e) {
+    await postSpawnCleanup(ctx).catch((err) => console.error("[proxy] postSpawnCleanup failed:", err.message));
     releaseHomeLock();
     return errorResponse(res, 500, "api_error", `claude spawn failed: ${e.message}`);
   }
