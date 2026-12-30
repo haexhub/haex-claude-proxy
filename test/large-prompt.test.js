@@ -8,7 +8,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
-import { mkdtemp, mkdir, writeFile, rm, chmod } from "node:fs/promises";
+import { access, mkdtemp, mkdir, writeFile, rm, chmod } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -45,7 +45,7 @@ function waitForHealthz(port, deadlineMs) {
   });
 }
 
-async function startProxy(t, claudeBin) {
+async function startProxy(t, claudeBin, extraEnv = {}) {
   const dir = await mkdtemp(join(tmpdir(), "hcp-large-"));
   const fakeClaudePath = claudeBin ?? join(dir, "fake-claude.js");
   if (!claudeBin) {
@@ -57,7 +57,7 @@ async function startProxy(t, claudeBin) {
   await writeFile(join(credentialsHome, ".claude", ".credentials.json"), "{}");
   const port = 10000 + Math.floor(Math.random() * 20000);
   const proc = spawn(process.execPath, [new URL("../src/server.js", import.meta.url).pathname], {
-    env: { ...process.env, PORT: String(port), PROXY_RESOLVER: "file", PROXY_CREDENTIALS_HOME: credentialsHome, CLAUDE_BIN: fakeClaudePath },
+    env: { ...process.env, PORT: String(port), PROXY_RESOLVER: "file", PROXY_CREDENTIALS_HOME: credentialsHome, CLAUDE_BIN: fakeClaudePath, ...extraEnv },
     stdio: ["ignore", "pipe", "pipe"],
   });
   t.after(async () => {
@@ -120,4 +120,33 @@ test("/healthz with an unusable CLI answers 500 once and keeps the process alive
   assert.equal(res.status, 500);
   await new Promise((resolve) => setTimeout(resolve, 200));
   assert.equal(exited, false, "double response on a failed spawn must not crash the proxy");
+});
+
+test("a synchronous spawn failure removes a non-persistent credential home", async (t) => {
+  const dir = await mkdtemp(join(tmpdir(), "hcp-home-"));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const home = join(dir, "home");
+  const resolver = join(dir, "resolver.mjs");
+  await writeFile(resolver, `
+    import { mkdirSync } from "node:fs";
+    export const create = () => ({
+      name: "ephemeral",
+      resolve: () => { mkdirSync(${JSON.stringify(home)}, { recursive: true }); return { home: ${JSON.stringify(home)} }; },
+    });
+  `);
+  const { port } = await startProxy(t, undefined, { PROXY_RESOLVER: resolver });
+  // The system prompt stays on argv, so this size makes spawn() throw E2BIG.
+  const huge = "x".repeat(140_000);
+  for (const [path, body] of [
+    ["/v1/messages", { system: huge, messages: [{ role: "user", content: "hi" }] }],
+    ["/v1/chat/completions", { messages: [{ role: "system", content: huge }, { role: "user", content: "hi" }] }],
+  ]) {
+    const res = await fetch(`http://127.0.0.1:${port}${path}`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ model: "claude-sonnet-4-6", max_tokens: 64, ...body }),
+    });
+    assert.equal(res.status, 500, path);
+    await assert.rejects(access(home), { code: "ENOENT" }, path);
+  }
 });
