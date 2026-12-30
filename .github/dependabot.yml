@@ -17,6 +17,19 @@ updates:
     labels:
       - "dependencies"
 
+  # The claude CLI baked into the image. Daily: new models need a new CLI.
+  - package-ecosystem: "npm"
+    directory: "/cli"
+    target-branch: "develop"
+    schedule:
+      interval: "daily"
+      time: "06:00"
+      timezone: "Europe/Berlin"
+    commit-message:
+      prefix: "fix(deps)"
+    labels:
+      - "dependencies"
+
   - package-ecosystem: "docker"
     directory: "/"
     target-branch: "develop"
