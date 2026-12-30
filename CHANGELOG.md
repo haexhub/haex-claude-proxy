@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.9.0](https://github.com/haexhub/haex-claude-proxy/compare/v0.8.1...v0.9.0) (2026-12-30)
+
+
+### Features
+
+* add Claude 5.6 / Fable 5.2 models and bump-proof the login URL match ([7e24758](https://github.com/haexhub/haex-claude-proxy/commit/7e24758c3f6962a4859518b93af7bab21fec0759))
+
+
+### Bug Fixes
+
+* remove the temporary credential home when spawning the CLI throws ([efc75e2](https://github.com/haexhub/haex-claude-proxy/commit/efc75e21c1b554b5a013071c3b84c830325cccd9))
+* send prompts over 100 KB via stdin and survive a failed spawn ([d85dc46](https://github.com/haexhub/haex-claude-proxy/commit/d85dc463936935fe90f51ee4c91abdc215cafcb7))
+* send prompts over 100 KB via stdin and survive a failed spawn ([a7efba4](https://github.com/haexhub/haex-claude-proxy/commit/a7efba496fff4b4b060a8a091c1f2722461a6a0e))
+* update the claude CLI to 2.1.358 and let Dependabot bump it ([6a6bee5](https://github.com/haexhub/haex-claude-proxy/commit/6a6bee57372c579653e2d7c5e863d7b571e1837c))
+
 ## [0.8.1](https://github.com/haexhub/haex-claude-proxy/compare/v0.8.0...v0.8.1) (2026-10-16)
 
 
